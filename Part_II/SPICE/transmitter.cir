@@ -1,0 +1,29 @@
+* FM transmitter: prints the oscillation frequency (MHz). Change CVC2 to retune.
+.include q2n3904.inc
+V1 vcc 0 9
+R5 vcc a 22k
+C1 a b 100n
+R2 vcc b 22k
+C2 b 0 680p
+R1 a x 33
+Vm x y 0
+R3 y 0 33
+L1 vcc c1 100n
+RL c1 c 0.5
+CVC2 vcc c 15p
+Q1 c b e Q2N3904
+C3 c e 10p
+C4 e 0 30p
+R4 e 0 22k
+C11 c ant 30p
+Rant ant 0 100k
+Ik 0 e pulse(0 2m 10n 0.1n 0.1n 3n 1)
+.options method=trap reltol=1e-4
+.control
+tran 0.05n 5u 0 0.05n
+meas tran t1 when v(c)=9 rise=1 td=2u
+meas tran t2 when v(c)=9 rise=151 td=2u
+let f_MHz=150/(t2-t1)/1e6
+print f_MHz
+.endc
+.end

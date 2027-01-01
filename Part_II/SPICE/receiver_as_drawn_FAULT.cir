@@ -1,0 +1,15 @@
+* Receiver supply as drawn in the original schematic: 9 V across the
+* base-emitter junctions. Prints the base currents (A).
+.include q2n3904.inc
+V1 vcc 0 9
+Rbat vcc top 1
+L2 top n 96.1n
+Q3 top n 0 Q2N3904
+Q4 n top 0 Q2N3904
+R8 top pin6 22k
+Rlm pin6 0 2250
+.control
+op
+print v(top) v(pin6) @q3[ib] @q4[ib]
+.endc
+.end

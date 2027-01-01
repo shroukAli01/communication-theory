@@ -1,0 +1,51 @@
+* End-to-end FM link: transmitter -> one-way attenuated path (separated antennas) -> corrected receiver front end
+.include q2n3904.inc
+.param vaudio=6m faudio=20k
+* ---- transmitter ----
+V1 vcc 0 9
+R5 vcc a 22k
+C1 a b 100n
+R2 vcc b 22k
+C2 b 0 680p
+R1 a x 33
+Vm x y sin(0 {vaudio} {faudio})
+R3 y 0 33
+L1 vcc c1 100n
+RL1 c1 c 0.5
+CVC2 vcc c 15p
+Q1 c b e Q2N3904
+C3 c e 10p
+C4 e 0 30p
+R4 e 0 22k
+C11 c ant 30p
+Rant ant 0 100k
+Ik1 0 e pulse(0 2m 10n 0.1n 0.1n 3n 1)
+* ---- coupling between the antennas ----
+Eair w 0 ant 0 0.2
+Rair w w2 50
+Cair w2 ra 2p
+* ---- receiver (corrected supply) ----
+V2 vr 0 9
+R8 vr ra 22k
+L2 ra n1 96.1n
+RL2 n1 n 0.5
+CVC1 ra n 19p
+Q3 ra n 0 Q2N3904
+Q4 n ra 0 Q2N3904
+C5 ra pot 0.22u
+RV1 pot 0 100k
+Ik2 0 n pulse(0 0.5m 5n 0.1n 0.1n 3n 1)
+* two-pole RC: stands for the audio bandwidth of the LM386 stage
+Rf1 pot f1 2k
+Cf1 f1 0 1n
+Rf2 f1 aud 20k
+Cf2 aud 0 100p
+.options method=trap reltol=1e-4
+.control
+tran 0.2n 200u 0 0.2n
+linearize v(aud) v(c) v(x) v(y) v(ra) v(n)
+set wr_singlescale
+option numdgt=10
+wrdata link_out.txt v(aud) v(x) v(y)
+.endc
+.end

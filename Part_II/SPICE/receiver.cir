@@ -1,0 +1,23 @@
+* Corrected FM receiver front end: free-running frequency (MHz) and bias.
+.include q2n3904.inc
+V1 vcc 0 9
+R8 vcc a 22k
+L2 a n1 96.1n
+RL n1 n 0.5
+CVC1 a n 19p
+Q3 a n 0 Q2N3904
+Q4 n a 0 Q2N3904
+C5 a p 0.22u
+RV1 p 0 100k
+Ik 0 n pulse(0 0.5m 5n 0.1n 0.1n 3n 1)
+.options method=trap reltol=1e-4
+.control
+tran 0.1n 8u 0 0.1n
+let d=v(a)-v(n)
+meas tran t1 when d=0 rise=1 td=3u
+meas tran t2 when d=0 rise=151 td=3u
+meas tran bias avg v(a) from=4u to=8u
+let f_MHz=150/(t2-t1)/1e6
+print f_MHz
+.endc
+.end
